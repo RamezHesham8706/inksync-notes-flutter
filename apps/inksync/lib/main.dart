@@ -5,19 +5,50 @@ import 'package:path_provider/path_provider.dart';
 import 'state/app_state.dart';
 import 'ui/library_screen.dart';
 
-/// Where notebooks live. Falls back to the user's home folder when the
-/// platform cannot report a Documents directory (Windows can fail here when
-/// Documents is redirected to OneDrive or an unreachable network share).
+/// Creates [dir] (and its parents) and proves it is writable, so a folder we
+/// cannot actually use never becomes the app's data root.
+Future<Directory> _usable(Directory dir) async {
+  await dir.create(recursive: true);
+  final probe = File('${dir.path}/.write-test');
+  await probe.writeAsString('ok', flush: true);
+  await probe.delete();
+  return dir;
+}
+
+/// Where notebooks live.
+///
+/// Windows often redirects Documents into OneDrive, and that folder can be
+/// missing or not yet materialised, which makes creating a subfolder fail. So
+/// try each candidate in turn instead of trusting the first one:
+///   1. Documents/InkSync, but only when Documents itself already exists
+///   2. %USERPROFILE%\InkSync
+///   3. the application support directory
 Future<Directory> _dataRoot() async {
-  try {
-    final dir = await getApplicationDocumentsDirectory();
-    return Directory('${dir.path}/InkSync');
-  } catch (_) {
-    final home = Platform.environment['USERPROFILE'] ??
-        Platform.environment['HOME'] ??
-        Directory.systemTemp.path;
-    return Directory('$home/InkSync');
+  final candidates = <Future<Directory?> Function()>[
+    () async {
+      final docs = await getApplicationDocumentsDirectory();
+      if (!await Directory(docs.path).exists()) return null;
+      return Directory('${docs.path}/InkSync');
+    },
+    () async {
+      final home = Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
+      if (home == null || home.isEmpty) return null;
+      return Directory('$home/InkSync');
+    },
+    () async => Directory('${(await getApplicationSupportDirectory()).path}/InkSync'),
+  ];
+
+  final failures = <String>[];
+  for (final candidate in candidates) {
+    try {
+      final dir = await candidate();
+      if (dir == null) continue;
+      return await _usable(dir);
+    } catch (e) {
+      failures.add('$e');
+    }
   }
+  throw StateError('No writable folder for InkSync data.\n${failures.join('\n')}');
 }
 
 Future<void> main() async {

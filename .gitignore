@@ -1,0 +1,6 @@
+.dart_tool/
+build/
+*.lock
+.flutter-plugins*
+apps/inksync/android/
+apps/inksync/windows/

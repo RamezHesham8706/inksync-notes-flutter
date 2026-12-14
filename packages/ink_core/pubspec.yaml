@@ -1,0 +1,6 @@
+name: ink_core
+description: Pure-Dart vector ink engine for InkSync Notes (filtering, splines, variable-width meshes, spatial index, CRDT, codec).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"

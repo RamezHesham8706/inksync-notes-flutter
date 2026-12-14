@@ -1,0 +1,12 @@
+name: state_check
+description: Headless end-to-end test of the Flutter app's state layer (no Flutter SDK needed).
+publish_to: none
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+dependencies:
+  flutter:
+    path: ../flutter_stub
+  ink_core:
+    path: ../../packages/ink_core
+  ink_store:
+    path: ../../packages/ink_store

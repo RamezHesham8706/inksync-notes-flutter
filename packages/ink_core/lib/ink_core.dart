@@ -1,0 +1,21 @@
+library ink_core;
+
+export 'src/geometry.dart';
+export 'src/stroke.dart';
+export 'src/one_euro_filter.dart';
+export 'src/spline.dart';
+export 'src/stroke_mesh.dart';
+export 'src/stroke_builder.dart';
+export 'src/rtree.dart';
+export 'src/codec.dart';
+export 'src/crdt.dart';
+export 'src/shape_recognizer.dart';
+export 'src/edit_tools.dart';
+export 'src/sha256.dart';
+export 'src/crc32.dart';
+export 'src/export/paper.dart';
+export 'src/export/export_model.dart';
+export 'src/export/png.dart';
+export 'src/export/svg_export.dart';
+export 'src/export/pdf_export.dart';
+export 'src/audio_sync.dart';

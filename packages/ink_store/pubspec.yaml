@@ -1,0 +1,9 @@
+name: ink_store
+description: Library model, persistence and LAN sync for InkSync Notes (pure Dart).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  ink_core:
+    path: ../ink_core

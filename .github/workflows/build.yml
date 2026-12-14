@@ -1,0 +1,49 @@
+name: Build InkSync (APK + Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.50.3', cache: true }
+      - name: Generate platform folders
+        working-directory: apps/inksync
+        run: flutter create . --platforms=android,windows --project-name inksync --org com.inksync && rm -rf test
+      - name: Patch Android project (permissions + minSdk)
+        run: |
+          G=apps/inksync/android/app/build.gradle.kts
+          [ -f "$G" ] || G=apps/inksync/android/app/build.gradle
+          python3 tools/patch_android_manifest.py apps/inksync/android/app/src/main/AndroidManifest.xml "$G"
+      - name: Build APK
+        working-directory: apps/inksync
+        run: flutter pub get && flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkSync-android-apk
+          path: apps/inksync/build/app/outputs/flutter-apk/app-release.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.50.3', cache: true }
+      - name: Generate platform folders
+        working-directory: apps/inksync
+        shell: bash
+        run: flutter create . --platforms=android,windows --project-name inksync --org com.inksync && rm -rf test
+      - name: Build Windows app
+        working-directory: apps/inksync
+        run: flutter pub get && flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InkSync-windows
+          path: apps/inksync/build/windows/x64/runner/Release
